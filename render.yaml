@@ -1,0 +1,80 @@
+# Blueprint Art Moveis — WordPress + MySQL no Render
+# Como usar: Dashboard Render → New → Blueprint → repo g-nat4n/art-moveis
+# Plano com disco (Starter+) é necessário para WordPress.
+
+services:
+  - type: web
+    name: art-moveis-web
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeployTrigger: commit
+    healthCheckPath: /
+    disk:
+      name: art-moveis-wp-disk
+      mountPath: /var/www/html
+      sizeGB: 10
+    envVars:
+      - key: WORDPRESS_DB_HOST
+        fromService:
+          name: art-moveis-mysql
+          type: pserv
+          property: host
+      - key: WORDPRESS_DB_PORT
+        fromService:
+          name: art-moveis-mysql
+          type: pserv
+          property: port
+      - key: WORDPRESS_DB_NAME
+        fromService:
+          name: art-moveis-mysql
+          type: pserv
+          envVarKey: MYSQL_DATABASE
+      - key: WORDPRESS_DB_USER
+        fromService:
+          name: art-moveis-mysql
+          type: pserv
+          envVarKey: MYSQL_USER
+      - key: WORDPRESS_DB_PASSWORD
+        fromService:
+          name: art-moveis-mysql
+          type: pserv
+          envVarKey: MYSQL_PASSWORD
+      - key: WORDPRESS_TABLE_PREFIX
+        value: wp_
+      - key: WP_ADMIN_USER
+        value: admin
+      - key: WP_ADMIN_PASSWORD
+        generateValue: true
+      - key: WP_ADMIN_EMAIL
+        value: admin@artmoveis.local
+      - key: WP_SITE_TITLE
+        value: Art Moveis
+      - key: MP_ACCESS_TOKEN
+        sync: false
+      - key: MP_PUBLIC_KEY
+        sync: false
+
+  - type: pserv
+    name: art-moveis-mysql
+    runtime: docker
+    plan: starter
+    region: oregon
+    dockerfilePath: ./wordpress/docker/mysql.Dockerfile
+    dockerContext: ./wordpress/docker
+    autoDeployTrigger: commit
+    disk:
+      name: art-moveis-mysql-disk
+      mountPath: /var/lib/mysql
+      sizeGB: 10
+    envVars:
+      - key: MYSQL_DATABASE
+        value: art_moveis_wp
+      - key: MYSQL_USER
+        value: artmoveis
+      - key: MYSQL_PASSWORD
+        generateValue: true
+      - key: MYSQL_ROOT_PASSWORD
+        generateValue: true
