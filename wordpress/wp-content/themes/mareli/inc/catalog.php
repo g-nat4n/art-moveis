@@ -83,6 +83,11 @@ add_action('pre_get_posts', static function (WP_Query $query): void {
 		$query->set('s', $filters['q']);
 	}
 
+	if (! empty($filters['on_sale'])) {
+		$sale_ids = function_exists('wc_get_product_ids_on_sale') ? wc_get_product_ids_on_sale() : [];
+		$query->set('post__in', $sale_ids ? array_map('intval', $sale_ids) : [0]);
+	}
+
 	switch ($filters['sort']) {
 		case 'price-asc':
 			$query->set('orderby', 'meta_value_num');
@@ -183,6 +188,8 @@ function mareli_catalog_current_filters(): array {
 		$fit = 'single';
 	}
 
+	$on_sale = isset($_GET['on_sale']) && in_array((string) wp_unslash($_GET['on_sale']), ['1', 'true', 'yes'], true);
+
 	return [
 		'q'            => $q,
 		'category'     => isset($_GET['category']) ? sanitize_title(wp_unslash((string) $_GET['category'])) : '',
@@ -190,6 +197,7 @@ function mareli_catalog_current_filters(): array {
 		'brand'        => isset($_GET['brand']) ? sanitize_text_field(wp_unslash((string) $_GET['brand'])) : '',
 		'condition'    => isset($_GET['condition']) ? sanitize_text_field(wp_unslash((string) $_GET['condition'])) : '',
 		'availability' => isset($_GET['availability']) ? sanitize_key(wp_unslash((string) $_GET['availability'])) : 'available',
+		'on_sale'      => $on_sale,
 		'sort'         => isset($_GET['sort']) ? sanitize_key(wp_unslash((string) $_GET['sort'])) : 'recent',
 		'spaceWidth'   => $space_w !== '' && (float) $space_w > 0 ? (string) (float) $space_w : '',
 		'spaceHeight'  => $space_h !== '' && (float) $space_h > 0 ? (string) (float) $space_h : '',
@@ -202,10 +210,10 @@ function mareli_catalog_url(array $overrides = []): string {
 	$current = array_merge(mareli_catalog_current_filters(), $overrides);
 	$args    = [];
 	foreach ($current as $key => $value) {
-		if ($value === '' || ($key === 'availability' && $value === 'available') || ($key === 'sort' && $value === 'recent') || ($key === 'fitMode' && $value === 'single')) {
+		if ($value === '' || $value === false || ($key === 'availability' && $value === 'available') || ($key === 'sort' && $value === 'recent') || ($key === 'fitMode' && $value === 'single')) {
 			continue;
 		}
-		$args[ $key ] = $value;
+		$args[ $key ] = $key === 'on_sale' ? '1' : $value;
 	}
 	return add_query_arg($args, home_url('/produtos/'));
 }

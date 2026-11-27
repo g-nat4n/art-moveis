@@ -104,7 +104,7 @@ if ($default_gateway === '' && $gateways) {
 				$btn_disabled = $default_gateway === '' ? ' disabled aria-disabled="true"' : '';
 				echo apply_filters(
 					'woocommerce_order_button_html',
-					'<button type="submit" class="button alt btn btn--wine Mareli-place-order" name="woocommerce_checkout_place_order" id="place_order" value="Finalizar pedido"' . $btn_disabled . '>Finalizar pedido</button>'
+					'<button type="submit" class="button alt btn btn--wine Mareli-place-order" name="woocommerce_checkout_place_order" id="place_order" value="Ir para o pagamento"' . $btn_disabled . '>Ir para o pagamento</button>'
 				);
 				wp_nonce_field('woocommerce-process_checkout', 'woocommerce-process-checkout-nonce');
 				?>

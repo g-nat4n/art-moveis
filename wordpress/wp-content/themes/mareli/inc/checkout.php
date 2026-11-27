@@ -349,8 +349,30 @@ add_action('woocommerce_before_checkout_form', static function (): void {
 	echo '<div class="Mareli-checkout-page">';
 	echo '<p class="eyebrow">' . esc_html__('Finalização', 'mareli') . '</p>';
 	echo '<h1 class="display Mareli-checkout__title">' . esc_html__('Finalizar compra', 'mareli') . '</h1>';
-	echo '<p class="Mareli-checkout__note">' . esc_html__('PIX, cartão e parcelamento via Mercado Pago. Dados do cartão não são armazenados na Mareli.', 'mareli') . '</p>';
+	echo '<p class="Mareli-checkout__note">' . esc_html__('PIX, cartão e parcelamento via Mercado Pago. Dados do cartão não ficam salvos na Art Moveis.', 'mareli') . '</p>';
 }, 5);
+
+/** Mantém checkout clássico (template Vesta/tema), sem bloco Woo. */
+add_action('init', static function (): void {
+	if (! function_exists('wc_get_page_id')) {
+		return;
+	}
+	$id = (int) wc_get_page_id('checkout');
+	if ($id <= 0) {
+		return;
+	}
+	$post = get_post($id);
+	if (! $post instanceof WP_Post) {
+		return;
+	}
+	if (str_contains((string) $post->post_content, '[woocommerce_checkout]')) {
+		return;
+	}
+	wp_update_post([
+		'ID'           => $id,
+		'post_content' => '[woocommerce_checkout]',
+	]);
+}, 30);
 
 /** Remove sufixo "(optional)" do Complemento. */
 add_filter('woocommerce_form_field', static function (string $field, string $key): string {

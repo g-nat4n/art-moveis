@@ -11,6 +11,7 @@ if (! defined('ABSPATH')) {
 function mareli_atelier_nav(): array {
 	return [
 		''             => 'Visão geral',
+		'secoes'       => 'Home (seções)',
 		'produtos'     => 'Produtos',
 		'best-sellers' => 'Mais vendidos',
 		'pedidos'      => 'Pedidos',

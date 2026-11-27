@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Mareli Core
- * Description: Campos de peça única, looks, vitrine, best-sellers, Atelier, contato e seed da loja Mareli Arte.
- * Version: 1.1.9
- * Author: Mareli Arte
+ * Description: Campos de peça única, looks, vitrine, best-sellers, Atelier, contato e seed da loja Art Moveis.
+ * Version: 1.3.1
+ * Author: Art Moveis
  * Requires at least: 6.4
  * Requires PHP: 8.1
  * Text Domain: mareli-core
@@ -15,7 +15,7 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-define('MARELI_CORE_VERSION', '1.1.9');
+define('MARELI_CORE_VERSION', '1.3.1');
 define('MARELI_CORE_FILE', __FILE__);
 define('MARELI_CORE_DIR', plugin_dir_path(__FILE__));
 define('MARELI_CORE_URL', plugin_dir_url(__FILE__));
@@ -29,6 +29,7 @@ require_once MARELI_CORE_DIR . 'includes/class-seed.php';
 require_once MARELI_CORE_DIR . 'includes/class-permalinks.php';
 require_once MARELI_CORE_DIR . 'includes/helpers.php';
 require_once MARELI_CORE_DIR . 'includes/atelier-helpers.php';
+require_once MARELI_CORE_DIR . 'includes/home-sections.php';
 require_once MARELI_CORE_DIR . 'includes/class-atelier.php';
 require_once MARELI_CORE_DIR . 'includes/class-hardening.php';
 

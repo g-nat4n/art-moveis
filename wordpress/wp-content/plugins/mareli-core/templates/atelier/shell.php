@@ -14,7 +14,7 @@ $active_key = match ($current) {
 	'home' => '',
 	default => $current,
 };
-$css_fonts = 'https://fonts.googleapis.com/css2?family=Arimo:wght@400;600;700&family=Playfair+Display:wght@500;600;700&display=swap';
+$css_fonts = 'https://fonts.googleapis.com/css2?family=Avenir+Next:wght@400;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap';
 $css_main  = MARELI_CORE_URL . 'assets/css/atelier.css?ver=' . rawurlencode(MARELI_CORE_VERSION);
 $js_main   = MARELI_CORE_URL . 'assets/js/atelier.js?ver=' . rawurlencode(MARELI_CORE_VERSION);
 ?><!DOCTYPE html>
@@ -23,14 +23,14 @@ $js_main   = MARELI_CORE_URL . 'assets/js/atelier.js?ver=' . rawurlencode(MARELI
 	<meta charset="<?php bloginfo('charset'); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex,nofollow">
-	<title>Atelier Mareli</title>
+	<title>Atelier Art Moveis</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="stylesheet" href="<?php echo esc_url($css_fonts); ?>">
 	<link rel="stylesheet" href="<?php echo esc_url($css_main); ?>">
 </head>
 <body class="atelier">
 <aside class="atelier-aside">
-	<a class="atelier-brand" href="<?php echo esc_url(home_url('/')); ?>">Mareli</a>
+	<a class="atelier-brand" href="<?php echo esc_url(home_url('/')); ?>">Art Moveis</a>
 	<p class="atelier-brand-sub">Atelier</p>
 	<nav class="atelier-nav" aria-label="Atelier">
 		<?php foreach ($nav as $path => $label) : ?>
@@ -47,7 +47,7 @@ $js_main   = MARELI_CORE_URL . 'assets/js/atelier.js?ver=' . rawurlencode(MARELI
 
 <div class="atelier-main">
 	<header class="atelier-mobile">
-		<a class="atelier-mobile__brand" href="<?php echo esc_url(Mareli_Core_Atelier::url()); ?>">Mareli · Atelier</a>
+		<a class="atelier-mobile__brand" href="<?php echo esc_url(Mareli_Core_Atelier::url()); ?>">Art Moveis · Atelier</a>
 		<button type="button" class="atelier-mobile__toggle" data-atelier-menu aria-expanded="false">Abrir menu</button>
 	</header>
 	<nav class="atelier-mobile-nav" data-atelier-mobile-nav>

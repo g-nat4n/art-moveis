@@ -11,6 +11,88 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
+
+/**
+ * Se MP_ACCESS_TOKEN / MP_PUBLIC_KEY estiverem no ambiente, grava nas options do plugin.
+ * Checkout transparente: cartão (custom) + PIX — sem Checkout Pro.
+ */
+function mareli_mp_bootstrap_credentials(): void {
+	$token  = (string) (getenv('MP_ACCESS_TOKEN') ?: ($_ENV['MP_ACCESS_TOKEN'] ?? ''));
+	$public = (string) (getenv('MP_PUBLIC_KEY') ?: ($_ENV['MP_PUBLIC_KEY'] ?? ''));
+	$test   = strtolower((string) (getenv('MP_TEST_MODE') ?: ($_ENV['MP_TEST_MODE'] ?? 'no')));
+	$is_test = in_array($test, ['1', 'true', 'yes', 'on'], true);
+
+	if ($token === '' && $public === '') {
+		return;
+	}
+
+	if ($token !== '') {
+		update_option('_mp_access_token_prod', $token);
+		update_option('_mp_access_token_test', $token);
+	}
+	if ($public !== '') {
+		update_option('_mp_public_key_prod', $public);
+		update_option('_mp_public_key_test', $public);
+	}
+
+	// Brasil por padrão (PIX).
+	if ((string) get_option('_site_id_v1', '') === '') {
+		update_option('_site_id_v1', 'MLB');
+	}
+	update_option('checkout_country', 'BR');
+
+	foreach (['woocommerce_woo-mercado-pago-custom_settings', 'woocommerce_woo-mercado-pago-pix_settings'] as $opt) {
+		$settings = get_option($opt, []);
+		if (! is_array($settings)) {
+			$settings = [];
+		}
+		$settings['enabled'] = 'yes';
+		if ($token !== '') {
+			$settings['_mp_access_token_prod'] = $token;
+			$settings['_mp_access_token_test'] = $token;
+		}
+		if ($public !== '') {
+			$settings['_mp_public_key_prod'] = $public;
+			$settings['_mp_public_key_test'] = $public;
+		}
+		if ($is_test) {
+			$settings['checkbox_checkout_test_mode'] = 'yes';
+		}
+		update_option($opt, $settings);
+	}
+
+	$basic = get_option('woocommerce_woo-mercado-pago-basic_settings', []);
+	if (! is_array($basic)) {
+		$basic = [];
+	}
+	$basic['enabled'] = 'no';
+	update_option('woocommerce_woo-mercado-pago-basic_settings', $basic);
+}
+add_action('init', 'mareli_mp_bootstrap_credentials', 5);
+
+/** Aviso no checkout quando MP está ativo mas sem credenciais. */
+add_action('woocommerce_before_checkout_form', static function (): void {
+	if (! function_exists('WC')) {
+		return;
+	}
+	$available = WC()->payment_gateways()->get_available_payment_gateways();
+	$has_mp = false;
+	foreach ($available as $id => $gw) {
+		if (stripos((string) $id, 'mercado') !== false) {
+			$has_mp = true;
+			break;
+		}
+	}
+	$token = (string) get_option('_mp_access_token_prod', '');
+	if ($has_mp || $token !== '') {
+		return;
+	}
+	echo '<div class="woocommerce-info Mareli-checkout__mp-hint" role="status">';
+	echo esc_html__('Mercado Pago instalado, mas ainda sem Access Token / Public Key. Cole as chaves em WooCommerce → Pagamentos → Mercado Pago (ou no arquivo .env: MP_ACCESS_TOKEN e MP_PUBLIC_KEY) e reinicie o Docker.', 'mareli');
+	echo '</div>';
+}, 4);
+
+
 /**
  * Access token de produção do gateway Custom (cartão) ou PIX.
  */

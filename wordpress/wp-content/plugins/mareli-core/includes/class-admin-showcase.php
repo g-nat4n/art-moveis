@@ -12,8 +12,8 @@ final class Mareli_Core_Admin_Showcase {
 
 	public static function menu(): void {
 		add_menu_page(
-			__('Mareli Loja', 'mareli-core'),
-			__('mareli', 'mareli-core'),
+			__('Art Moveis', 'mareli-core'),
+			__('Art Moveis', 'mareli-core'),
 			'manage_woocommerce',
 			'Mareli-atelier',
 			[self::class, 'render_atelier_redirect'],
@@ -51,11 +51,11 @@ final class Mareli_Core_Admin_Showcase {
 			return;
 		}
 		$url = home_url('/admin/');
-		echo '<div class="wrap"><h1>Atelier Mareli</h1>';
-		echo '<p>O painel da loja fica no Atelier (não no wp-admin). A equipe cadastra peças, mais vendidos e pedidos por lá.</p>';
+		echo '<div class="wrap"><h1>Atelier Art Moveis</h1>';
+		echo '<p>O painel da loja fica no Atelier (não no wp-admin). Cadastro de móveis, pedidos, categorias e mais vendidos.</p>';
 		echo '<p><a class="button button-primary button-hero" href="' . esc_url($url) . '">Abrir Atelier</a></p>';
 		echo '<p class="description">' . esc_html($url) . '</p>';
-		echo '<p class="description">Compra via WhatsApp. Painel técnico: <code>/wp-admin/?wp=1</code>.</p></div>';
+		echo '<p class="description">Checkout via Mercado Pago. WP técnico: <code>/wp-admin/</code>.</p></div>';
 	}
 
 	public static function render_vitrine(): void {

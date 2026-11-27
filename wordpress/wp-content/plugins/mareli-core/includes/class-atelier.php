@@ -20,6 +20,7 @@ final class Mareli_Core_Atelier {
 		add_action('admin_post_mareli_atelier_save_category', [self::class, 'handle_save_category']);
 		add_action('admin_post_mareli_atelier_category_action', [self::class, 'handle_category_action']);
 		add_action('admin_post_mareli_atelier_toggle_bestseller', [self::class, 'handle_toggle_bestseller']);
+		add_action('admin_post_mareli_atelier_home_section', [self::class, 'handle_home_section']);
 		add_action('admin_post_mareli_atelier_order_status', [self::class, 'handle_order_status']);
 		add_action('admin_post_mareli_atelier_promote_user', [self::class, 'handle_promote_user']);
 		add_action('admin_bar_menu', [self::class, 'admin_bar_link'], 80);
@@ -63,6 +64,7 @@ final class Mareli_Core_Atelier {
 
 	public static function rewrites(): void {
 		add_rewrite_rule('^admin/?$', 'index.php?mareli_atelier=home', 'top');
+		add_rewrite_rule('^admin/secoes/?$', 'index.php?mareli_atelier=secoes', 'top');
 		add_rewrite_rule('^admin/produtos/?$', 'index.php?mareli_atelier=produtos', 'top');
 		add_rewrite_rule('^admin/produtos/novo/?$', 'index.php?mareli_atelier=produto-novo', 'top');
 		add_rewrite_rule('^admin/produtos/([0-9]+)/?$', 'index.php?mareli_atelier=produto-editar&mareli_atelier_id=$matches[1]', 'top');
@@ -112,6 +114,7 @@ final class Mareli_Core_Atelier {
 		$id = absint(get_query_var('mareli_atelier_id'));
 		$map = [
 			'home'           => 'home.php',
+			'secoes'         => 'home-sections.php',
 			'produtos'       => 'products.php',
 			'produto-novo'   => 'product-form.php',
 			'produto-editar' => 'product-form.php',
@@ -170,9 +173,9 @@ final class Mareli_Core_Atelier {
 		}
 		$bar->add_node([
 			'id'    => 'Mareli-atelier',
-			'title' => 'Atelier Mareli',
+			'title' => 'Atelier Art Moveis',
 			'href'  => self::url(),
-			'meta'  => ['title' => 'Painel da loja (igual ao Next)'],
+			'meta'  => ['title' => 'Painel da loja Art Moveis'],
 		]);
 	}
 
@@ -418,8 +421,59 @@ final class Mareli_Core_Atelier {
 				$ids = array_values(array_diff($ids, [$id]));
 			}
 			update_option('mareli_bestsellers', $ids);
+			if (function_exists('mareli_home_sections_get') && function_exists('mareli_home_sections_save')) {
+				$sections = mareli_home_sections_get();
+				$sections['mais-vendidos'] = $ids;
+				mareli_home_sections_save($sections);
+			}
 		}
 		wp_safe_redirect(self::url('best-sellers'));
+		exit;
+	}
+
+	public static function handle_home_section(): void {
+		self::require_post();
+		$section = sanitize_title(wp_unslash((string) ($_POST['section'] ?? '')));
+		$op = sanitize_key(wp_unslash((string) ($_POST['op'] ?? '')));
+		$id = absint($_POST['product_id'] ?? 0);
+		$q = sanitize_text_field(wp_unslash((string) ($_POST['q'] ?? '')));
+		$defs = function_exists('mareli_home_section_defs') ? mareli_home_section_defs() : [];
+		$redirect = add_query_arg(
+			array_filter(['secao' => $section, 'q' => $q !== '' ? $q : null]),
+			self::url('secoes')
+		);
+
+		if (! isset($defs[$section]) || get_post_type($id) !== 'product') {
+			wp_safe_redirect($redirect);
+			exit;
+		}
+
+		$sections = mareli_home_sections_get();
+		$ids = $sections[$section] ?? [];
+
+		if ($op === 'add' && ! in_array($id, $ids, true)) {
+			$ids[] = $id;
+		} elseif ($op === 'remove') {
+			$ids = array_values(array_diff($ids, [$id]));
+		} elseif ($op === 'up') {
+			$pos = array_search($id, $ids, true);
+			if ($pos !== false && $pos > 0) {
+				$tmp = $ids[$pos - 1];
+				$ids[$pos - 1] = $ids[$pos];
+				$ids[$pos] = $tmp;
+			}
+		} elseif ($op === 'down') {
+			$pos = array_search($id, $ids, true);
+			if ($pos !== false && $pos < count($ids) - 1) {
+				$tmp = $ids[$pos + 1];
+				$ids[$pos + 1] = $ids[$pos];
+				$ids[$pos] = $tmp;
+			}
+		}
+
+		$sections[$section] = array_values(array_map('absint', $ids));
+		mareli_home_sections_save($sections);
+		wp_safe_redirect($redirect);
 		exit;
 	}
 

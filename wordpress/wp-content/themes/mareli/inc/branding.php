@@ -19,7 +19,7 @@ add_action('wp_head', static function (): void {
 	echo '<link rel="icon" href="' . esc_url($base . '/icon-192.png?v=' . $ver) . '" sizes="192x192" type="image/png">' . "\n";
 	echo '<link rel="apple-touch-icon" href="' . esc_url($base . '/apple-touch-icon.png?v=' . $ver) . '" sizes="180x180">' . "\n";
 	echo '<link rel="manifest" href="' . esc_url(home_url('/?mareli_manifest=1')) . '">' . "\n";
-	echo '<meta name="theme-color" content="#594238">' . "\n";
+	echo '<meta name="theme-color" content="#1f3023">' . "\n";
 }, 2);
 
 /** Web app manifest (ajuda o Google a achar o ícone). */
@@ -34,8 +34,8 @@ add_action('template_redirect', static function (): void {
 		'description'      => wp_strip_all_tags(get_bloginfo('description')),
 		'start_url'        => home_url('/'),
 		'display'          => 'standalone',
-		'background_color' => '#f7f3ed',
-		'theme_color'      => '#594238',
+		'background_color' => '#f5ece5',
+		'theme_color'      => '#1f3023',
 		'icons'            => [
 			[
 				'src'   => $base . '/icon-192.png',

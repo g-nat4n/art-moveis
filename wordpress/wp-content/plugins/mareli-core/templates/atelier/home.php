@@ -14,6 +14,7 @@ $cards = [
 	['label' => 'Receita confirmada', 'value' => mareli_atelier_format_brl($stats['revenue'])],
 ];
 $links = [
+	['href' => Mareli_Core_Atelier::url('secoes'), 'label' => 'Home (seções)'],
 	['href' => Mareli_Core_Atelier::url('produtos/novo'), 'label' => 'Nova peça'],
 	['href' => Mareli_Core_Atelier::url('best-sellers'), 'label' => 'Mais vendidos'],
 	['href' => Mareli_Core_Atelier::url('categorias'), 'label' => 'Categorias'],
@@ -21,8 +22,8 @@ $links = [
 ];
 ?>
 <p class="eyebrow">Painel</p>
-<h1 class="display" style="margin-top:0.5rem;font-size:2.4rem;">Atelier Mareli</h1>
-<p class="atelier-lead">Cadastre peças, organize os mais vendidos da home, categorias e acompanhe pedidos.</p>
+<h1 class="display" style="margin-top:0.5rem;font-size:2.4rem;">Atelier Art Moveis</h1>
+<p class="atelier-lead">Cadastre móveis, escolha o que vai em cada bloco da home, categorias e pedidos.</p>
 
 <div class="atelier-chips">
 	<?php foreach ($links as $link) : ?>

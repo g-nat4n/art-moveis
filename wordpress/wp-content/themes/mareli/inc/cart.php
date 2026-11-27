@@ -26,7 +26,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 	wp_localize_script('Mareli-cart', 'MareliCart', [
 		'ajaxUrl'     => admin_url('admin-ajax.php'),
 		'nonce'       => wp_create_nonce('mareli_cart'),
-		'checkoutUrl' => function_exists('mareli_cart_whatsapp_url') ? mareli_cart_whatsapp_url() : home_url('/carrinho/'),
+		'checkoutUrl' => function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'),
 		'cartUrl'     => wc_get_cart_url(),
 		'shopUrl'     => home_url('/produtos/'),
 		'i18n'        => [
@@ -124,9 +124,9 @@ function mareli_ajax_add_to_cart(): void {
 
 	WC()->cart->calculate_totals();
 
-	$whatsapp = '';
-	if ($buy_now && function_exists('mareli_product_whatsapp_url')) {
-		$whatsapp = mareli_product_whatsapp_url($product);
+	$redirect = '';
+	if ($buy_now) {
+		$redirect = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
 	}
 
 	wp_send_json_success([
@@ -134,7 +134,7 @@ function mareli_ajax_add_to_cart(): void {
 		'already'   => false,
 		'count'     => $cart->get_cart_contents_count(),
 		'open'      => ! $buy_now,
-		'redirect'  => $whatsapp,
+		'redirect'  => $redirect,
 		'fragments' => apply_filters('woocommerce_add_to_cart_fragments', []),
 	]);
 }
@@ -252,7 +252,7 @@ function mareli_render_cart_drawer_body(): void {
 function mareli_render_cart_drawer_footer(): void {
 	$cart = WC()->cart;
 	$subtotal = $cart ? $cart->get_cart_subtotal() : wc_price(0);
-	$wa = function_exists('mareli_cart_whatsapp_url') ? mareli_cart_whatsapp_url() : mareli_whatsapp_url();
+	$checkout = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
 	$empty = ! $cart || $cart->is_empty();
 	?>
 	<div class="Mareli-drawer__subtotal">
@@ -260,8 +260,8 @@ function mareli_render_cart_drawer_footer(): void {
 		<strong><?php echo wp_kses_post($subtotal); ?></strong>
 	</div>
 	<?php if (! $empty) : ?>
-		<a class="btn btn--wine Mareli-drawer__checkout" href="<?php echo esc_url($wa); ?>" target="_blank" rel="noopener noreferrer">
-			<?php esc_html_e('Comprar pelo WhatsApp', 'mareli'); ?>
+		<a class="btn btn--wine Mareli-drawer__checkout" href="<?php echo esc_url($checkout); ?>">
+			<?php esc_html_e('Finalizar compra', 'mareli'); ?>
 		</a>
 	<?php endif; ?>
 	<a class="Mareli-drawer__continue" href="<?php echo esc_url(home_url('/produtos/')); ?>">
@@ -286,10 +286,17 @@ add_action('woocommerce_after_add_to_cart_button', static function (): void {
 	if (! $product instanceof WC_Product || ! $product->is_in_stock()) {
 		return;
 	}
-	$url = function_exists('mareli_product_whatsapp_url') ? mareli_product_whatsapp_url($product) : mareli_whatsapp_url();
+	$checkout = function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/');
+	$url = add_query_arg(
+		[
+			'add-to-cart' => $product->get_id(),
+			'quantity'    => 1,
+		],
+		$checkout
+	);
 	?>
-	<a class="button alt Mareli-buy-now" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener noreferrer">
-		<?php esc_html_e('Comprar pelo WhatsApp', 'mareli'); ?>
+	<a class="button alt Mareli-buy-now" href="<?php echo esc_url($url); ?>">
+		<?php esc_html_e('Comprar agora', 'mareli'); ?>
 	</a>
 	<?php
 });

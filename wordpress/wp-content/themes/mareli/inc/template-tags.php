@@ -225,7 +225,7 @@ function mareli_product_rail(string $eyebrow, string $title, array $products): v
 				<h2 class="Mareli-rail-section__title"><?php echo esc_html($title); ?></h2>
 			<?php endif; ?>
 		</div>
-		<div class="product-rail" data-product-rail>
+		<div class="product-rail product-rail--scroll" data-product-rail>
 			<button type="button" class="product-rail__nav product-rail__nav--prev" data-rail-prev aria-label="<?php esc_attr_e('Anterior', 'mareli'); ?>">‹</button>
 			<div class="product-rail__track" data-rail-track>
 				<?php foreach ($products as $product) : ?>
@@ -295,8 +295,8 @@ function mareli_curadoria_card(WC_Product $product): void {
 				<p class="curadoria-card__price"><?php echo wp_kses_post(mareli_format_brand_price($price)); ?></p>
 			</div>
 			<?php if (! $sold) : ?>
-				<a class="curadoria-card__cta" href="<?php echo esc_url(mareli_product_whatsapp_url($product)); ?>" target="_blank" rel="noopener noreferrer">
-					<?php esc_html_e('Comprar pelo WhatsApp', 'mareli'); ?>
+				<a class="curadoria-card__cta" href="<?php echo esc_url(add_query_arg(['add-to-cart' => $product->get_id()], function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'))); ?>">
+					<?php esc_html_e('Comprar agora', 'mareli'); ?>
 				</a>
 			<?php else : ?>
 				<span class="curadoria-card__cta curadoria-card__cta--disabled"><?php esc_html_e('Indisponível', 'mareli'); ?></span>
@@ -365,10 +365,69 @@ function mareli_product_card(WC_Product $product): void {
 			</div>
 		</a>
 		<?php if (! $sold) : ?>
-			<a class="product-card__wa" href="<?php echo esc_url(mareli_product_whatsapp_url($product)); ?>" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e('Comprar pelo WhatsApp', 'mareli'); ?>
+			<a class="product-card__buy product-card__wa" href="<?php echo esc_url(add_query_arg(['add-to-cart' => $product->get_id()], function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'))); ?>">
+				<?php esc_html_e('Comprar agora', 'mareli'); ?>
 			</a>
 		<?php endif; ?>
 	</article>
 	<?php
 }
+/**
+ * Card de vitrine no estilo Art Moveis (home rails).
+ */
+function mareli_art_product_card(WC_Product $product, string $badge = ''): void {
+	$link     = get_permalink($product->get_id()) ?: home_url('/');
+	$price    = (float) $product->get_price();
+	$regular  = (float) $product->get_regular_price();
+	$sold     = ! $product->is_in_stock();
+	$on_sale  = $product->is_on_sale() && $regular > $price && $price > 0;
+	$cats     = get_the_terms($product->get_id(), 'product_cat');
+	$cat_name = (is_array($cats) && $cats && ! is_wp_error($cats)) ? $cats[0]->name : 'Coleção';
+	$material = (string) get_post_meta($product->get_id(), '_mareli_material', true);
+	$discount = $on_sale ? (int) round((1 - ($price / $regular)) * 100) : 0;
+	?>
+	<article class="am-card product-card">
+		<div class="am-card__media product-image-link">
+			<a class="am-card__media-link" href="<?php echo esc_url($link); ?>" aria-label="<?php echo esc_attr(sprintf('Ver %s', $product->get_name())); ?>">
+				<?php echo mareli_product_card_image($product, 'large'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+			</a>
+			<div class="am-card__badges product-card-badges">
+				<?php if ($sold) : ?>
+					<span class="am-card__badge">Vendido</span>
+				<?php else : ?>
+					<?php if ($discount > 0) : ?>
+						<span class="am-card__badge"><?php echo esc_html($discount . '% OFF'); ?></span>
+					<?php endif; ?>
+					<?php if ($badge !== '') : ?>
+						<span class="am-card__badge am-card__badge--soft"><?php echo esc_html($badge); ?></span>
+					<?php endif; ?>
+				<?php endif; ?>
+			</div>
+			<span class="am-card__explore product-explore" aria-hidden="true">
+				<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+			</span>
+			<?php if (! $sold) : ?>
+				<a class="am-card__cta" href="<?php echo esc_url(add_query_arg(['add-to-cart' => $product->get_id()], function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'))); ?>">
+					Comprar
+				</a>
+			<?php endif; ?>
+		</div>
+		<div class="am-card__body">
+			<p class="am-card__meta product-meta">
+				<span><?php echo esc_html($cat_name); ?></span>
+				<span><?php echo esc_html($material !== '' ? $material : 'Madeira e linho'); ?></span>
+			</p>
+			<h3 class="am-card__title">
+				<a href="<?php echo esc_url($link); ?>"><?php echo esc_html($product->get_name()); ?></a>
+			</h3>
+			<p class="am-card__price product-price">
+				<?php if ($on_sale) : ?>
+					<del><?php echo wp_kses_post(mareli_format_brand_price($regular)); ?></del>
+				<?php endif; ?>
+				<?php echo wp_kses_post(mareli_format_brand_price($price)); ?>
+			</p>
+		</div>
+	</article>
+	<?php
+}
+

@@ -13,7 +13,7 @@ $users = get_users([
 ?>
 <p class="eyebrow">Pessoas</p>
 <h1 class="display" style="margin-top:0.5rem;font-size:2.4rem;">Clientes</h1>
-<p class="atelier-lead">Quem compra na Mareli — e quem pode administrar o Atelier.</p>
+<p class="atelier-lead">Quem compra na Art Moveis — e quem pode administrar o Atelier.</p>
 
 <div class="atelier-list">
 	<?php foreach ($users as $user) :

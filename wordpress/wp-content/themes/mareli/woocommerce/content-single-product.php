@@ -187,8 +187,8 @@ $suggestion_products = mareli_query_products([
 						<button type="button" class="btn btn--ghost" data-add-to-cart="<?php echo esc_attr((string) $id); ?>">
 							Adicionar à sacola
 						</button>
-						<a class="btn btn--wine" href="<?php echo esc_url(mareli_product_whatsapp_url($product)); ?>" target="_blank" rel="noopener noreferrer">
-							Comprar pelo WhatsApp
+						<a class="btn btn--wine" href="<?php echo esc_url(add_query_arg(['add-to-cart' => $id], function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'))); ?>">
+							Comprar agora
 						</a>
 					</div>
 				<?php endif; ?>
@@ -261,9 +261,9 @@ $suggestion_products = mareli_query_products([
 						<?php endif; ?>
 					</div>
 				</div>
-				<a class="btn btn--wine" href="<?php echo esc_url(mareli_product_whatsapp_url($product)); ?>" target="_blank" rel="noopener noreferrer">
-					Comprar pelo WhatsApp
-				</a>
+				<a class="btn btn--wine" href="<?php echo esc_url(add_query_arg(['add-to-cart' => $id], function_exists('wc_get_checkout_url') ? wc_get_checkout_url() : home_url('/checkout/'))); ?>">
+							Comprar agora
+						</a>
 			</div>
 		</div>
 	<?php else : ?>

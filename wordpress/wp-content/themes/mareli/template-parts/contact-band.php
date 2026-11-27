@@ -1,6 +1,6 @@
 <?php
 /**
- * Bloco mapa + contato (ContactBand do Next) — home e página Contato.
+ * Bloco mapa + contato — home e página Contato.
  *
  * @package Mareli
  */
@@ -17,7 +17,7 @@ $heading_tag = (! empty($args['heading_tag']) && $args['heading_tag'] === 'h1') 
 <section class="section section--ivory contact-band-section" id="contato">
 	<div class="container-main contact-band">
 		<div class="contact-band__map">
-			<iframe title="Mapa Mareli Arte" src="<?php echo esc_url($map_embed); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+			<iframe title="Mapa Art Moveis" src="<?php echo esc_url($map_embed); ?>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
 		</div>
 		<div class="contact-band__copy">
 			<p class="eyebrow eyebrow--wine">Visite e fale conosco</p>
@@ -46,6 +46,9 @@ $heading_tag = (! empty($args['heading_tag']) && $args['heading_tag'] === 'h1') 
 					Conversar no WhatsApp · (41) 99171-0412
 				</a>
 			</p>
+
+			<?php get_template_part('template-parts/social-links', null, ['class' => 'contact-band__social', 'tone' => 'dark']); ?>
+
 		</div>
 	</div>
 </section>

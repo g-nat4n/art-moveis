@@ -102,7 +102,7 @@ $cart = WC()->cart;
 			</div>
 			<div>
 				<dt><?php esc_html_e('Entrega', 'mareli'); ?></dt>
-				<dd><?php esc_html_e('Combinar no WhatsApp', 'mareli'); ?></dd>
+				<dd><?php esc_html_e('Calculada no checkout', 'mareli'); ?></dd>
 			</div>
 			<div class="Mareli-cart__total">
 				<dt><?php esc_html_e('Total', 'mareli'); ?></dt>
@@ -111,8 +111,8 @@ $cart = WC()->cart;
 		</dl>
 
 		<?php if ($cart && ! $cart->is_empty()) : ?>
-			<a class="btn btn--wine Mareli-cart__checkout" href="<?php echo esc_url(mareli_cart_whatsapp_url()); ?>" target="_blank" rel="noopener noreferrer">
-				<?php esc_html_e('Comprar pelo WhatsApp', 'mareli'); ?>
+			<a class="btn btn--wine Mareli-cart__checkout" href="<?php echo esc_url(wc_get_checkout_url()); ?>">
+				<?php esc_html_e('Finalizar compra', 'mareli'); ?>
 			</a>
 		<?php endif; ?>
 	</aside>

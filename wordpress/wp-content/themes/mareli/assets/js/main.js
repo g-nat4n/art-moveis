@@ -16,40 +16,62 @@
     });
   }
 
-  const dropdown = document.querySelector("[data-nav-dropdown]");
-  if (dropdown) {
-    const btn = dropdown.querySelector("[data-nav-dropdown-btn]");
-    const menu = dropdown.querySelector("[data-nav-dropdown-menu]");
+  const mega = document.querySelector("[data-nav-mega]");
+  if (mega) {
+    const btn = mega.querySelector("[data-nav-mega-btn]");
+    const panel = mega.querySelector("[data-nav-mega-panel]");
+    const items = mega.querySelectorAll("[data-mega-dept]");
+    const panes = mega.querySelectorAll("[data-mega-types]");
     let closeTimer = null;
+
+    const activateDept = (slug) => {
+      items.forEach((item) => {
+        const on = item.getAttribute("data-mega-dept") === slug;
+        item.classList.toggle("is-active", on);
+        item.setAttribute("aria-expanded", on ? "true" : "false");
+      });
+      panes.forEach((pane) => {
+        const on = pane.getAttribute("data-mega-types") === slug;
+        pane.classList.toggle("is-active", on);
+        pane.hidden = !on;
+      });
+    };
+
     const openMenu = () => {
       if (closeTimer) clearTimeout(closeTimer);
-      dropdown.classList.add("is-open");
-      if (menu) menu.hidden = false;
+      mega.classList.add("is-open");
+      if (panel) panel.hidden = false;
       if (btn) btn.setAttribute("aria-expanded", "true");
     };
     const closeMenu = () => {
-      dropdown.classList.remove("is-open");
-      if (menu) menu.hidden = true;
+      mega.classList.remove("is-open");
+      if (panel) panel.hidden = true;
       if (btn) btn.setAttribute("aria-expanded", "false");
     };
     const scheduleClose = () => {
-      closeTimer = setTimeout(closeMenu, 120);
+      closeTimer = setTimeout(closeMenu, 140);
     };
-    dropdown.addEventListener("mouseenter", openMenu);
-    dropdown.addEventListener("mouseleave", scheduleClose);
+
+    mega.addEventListener("mouseenter", openMenu);
+    mega.addEventListener("mouseleave", scheduleClose);
     if (btn) {
       btn.addEventListener("click", (event) => {
         event.preventDefault();
-        if (dropdown.classList.contains("is-open")) closeMenu();
+        if (mega.classList.contains("is-open")) closeMenu();
         else openMenu();
       });
-      btn.addEventListener("focus", openMenu);
     }
+    items.forEach((item) => {
+      const slug = item.getAttribute("data-mega-dept");
+      item.addEventListener("mouseenter", () => activateDept(slug));
+      item.addEventListener("focus", () => activateDept(slug));
+      item.addEventListener("click", () => activateDept(slug));
+    });
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeMenu();
     });
     document.addEventListener("click", (event) => {
-      if (!dropdown.contains(event.target)) closeMenu();
+      if (!mega.contains(event.target)) closeMenu();
     });
   }
 
@@ -98,11 +120,69 @@
     const prev = rail.querySelector("[data-rail-prev]");
     const next = rail.querySelector("[data-rail-next]");
     if (!track) return;
+
+    let pauseAuto = null;
     const scrollBy = (dir) => {
       track.scrollBy({ left: dir * Math.min(track.clientWidth * 0.8, 560), behavior: "smooth" });
+      if (typeof pauseAuto === "function") pauseAuto(2800);
     };
     if (prev) prev.addEventListener("click", () => scrollBy(-1));
     if (next) next.addEventListener("click", () => scrollBy(1));
+
+    if (!rail.hasAttribute("data-rail-auto")) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let paused = false;
+    let dragging = false;
+    let startX = 0;
+    let startScroll = 0;
+    let resumeTimer = null;
+
+    const pause = (ms = 2400) => {
+      paused = true;
+      if (resumeTimer) clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(() => {
+        paused = false;
+      }, ms);
+    };
+    pauseAuto = pause;
+
+    const tick = () => {
+      if (!paused && !dragging && track.scrollWidth > track.clientWidth + 8) {
+        track.scrollLeft += 0.45;
+        const half = track.scrollWidth / 2;
+        if (track.scrollLeft >= half) {
+          track.scrollLeft -= half;
+        }
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+
+    track.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      rail.classList.add("is-dragging");
+      startX = event.clientX;
+      startScroll = track.scrollLeft;
+      track.setPointerCapture(event.pointerId);
+      pause(3200);
+    });
+    track.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      track.scrollLeft = startScroll - (event.clientX - startX);
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      rail.classList.remove("is-dragging");
+      pause(2800);
+    };
+    track.addEventListener("pointerup", endDrag);
+    track.addEventListener("pointercancel", endDrag);
+    track.addEventListener("mouseenter", () => { paused = true; });
+    track.addEventListener("mouseleave", () => { if (!dragging) pause(600); });
+    track.addEventListener("wheel", () => pause(2800), { passive: true });
+    track.addEventListener("touchstart", () => pause(3200), { passive: true });
   });
 
   const tabs = document.querySelector("[data-carousel-tabs]");

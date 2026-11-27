@@ -7,16 +7,16 @@ if (! defined('ABSPATH')) {
 
 add_action('wp_enqueue_scripts', static function (): void {
 	wp_enqueue_style(
-		'Mareli-fonts',
-		'https://fonts.googleapis.com/css2?family=Arimo:ital,wght@0,400;0,600;0,700;1,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap',
+		'Mareli-main',
+		MARELI_THEME_URI . '/assets/css/main.css',
 		[],
-		null
+		MARELI_THEME_VERSION
 	);
 
 	wp_enqueue_style(
-		'Mareli-main',
-		MARELI_THEME_URI . '/assets/css/main.css',
-		['Mareli-fonts'],
+		'Mareli-art-moveis',
+		MARELI_THEME_URI . '/assets/css/art-moveis.css',
+		['Mareli-main'],
 		MARELI_THEME_VERSION
 	);
 
@@ -25,7 +25,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 		MARELI_THEME_URI . '/assets/js/main.js',
 		[],
 		MARELI_THEME_VERSION,
-		true
+		['in_footer' => true, 'strategy' => 'defer']
 	);
 
 	wp_localize_script('Mareli-main', 'MareliTheme', [
@@ -33,3 +33,12 @@ add_action('wp_enqueue_scripts', static function (): void {
 		'homeUrl' => home_url('/'),
 	]);
 });
+
+/** Defer scripts do tema (cart/pdp/checkout). */
+add_filter('script_loader_tag', static function (string $tag, string $handle): string {
+	$defer = ['Mareli-main', 'Mareli-cart', 'Mareli-pdp', 'Mareli-checkout'];
+	if (! in_array($handle, $defer, true) || str_contains($tag, ' defer')) {
+		return $tag;
+	}
+	return str_replace(' src', ' defer src', $tag);
+}, 10, 2);

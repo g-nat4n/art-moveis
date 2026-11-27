@@ -1,6 +1,6 @@
 <?php
 /**
- * Compra via WhatsApp — redireciona checkout Woo para a sacola.
+ * Helpers de WhatsApp (contato). Compra principal = checkout Mercado Pago.
  *
  * @package Mareli
  */
@@ -11,11 +11,5 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
-/** Checkout WooCommerce não é o fluxo de compra — manda para a sacola. */
-add_action('template_redirect', static function (): void {
-	if (! function_exists('is_checkout') || ! is_checkout() || is_wc_endpoint_url('order-received')) {
-		return;
-	}
-	wp_safe_redirect(home_url('/carrinho/'));
-	exit;
-}, 5);
+// Compra no site via WooCommerce checkout (PIX / cart?o transparente).
+// WhatsApp permanece apenas como canal de atendimento nas p?ginas de contato.
